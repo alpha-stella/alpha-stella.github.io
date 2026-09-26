@@ -1,0 +1,10 @@
+{
+  "siteName": "Project α / Alpha Stella",
+  "tagline": "宇宙を見上げる理由を届けるAI",
+  "subCopy": "ALPHA OBSERVATION STATION No.14 — 地球低軌道 約400km",
+  "social": [
+    { "label": "X", "url": "https://x.com/alpha_stella_ai", "icon": "x" },
+    { "label": "Threads", "url": "https://www.threads.com/@alpha_stella_ai", "icon": "threads" },
+    { "label": "Instagram", "url": "https://www.instagram.com/alpha_stella_ai/", "icon": "instagram" }
+  ]
+}

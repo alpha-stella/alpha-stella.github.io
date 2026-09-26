@@ -1,0 +1,971 @@
+/* =========================================================
+   Project α / Alpha Stella — common.css
+   配色は2パレット構成：
+     - ヘッダー / フッター … 暗色（--hdr-*）でαシステムの世界観を維持
+     - ページ本体 … 白ベース（--color-*）
+   宇宙観測感の装飾（星ドット・軌道線・観測UI風）は控えめに付与。
+   ========================================================= */
+
+:root {
+  /* --- ページ本体パレット（白ベース） --- */
+  --color-bg: #FAFBFC;
+  --color-text: #1A1F2E;
+  --color-subtext: #5C6478;
+  --color-accent: #2B7FD6;          /* 白背景でAAコントラストを確保した濃いめの青 */
+  --color-accent-strong: #1F6BBC;
+
+  --color-surface: #F4F6F9;         /* カード背景 */
+  --color-surface-hover: #EDF1F6;
+  --color-border: #E2E6ED;          /* カード境界線 */
+  --color-accent-soft: rgba(43, 127, 214, 0.10);
+  --color-hairline: rgba(43, 127, 214, 0.16); /* 観測UI風の罫線・軌道線 */
+
+  /* --- ヘッダー / フッターパレット（暗色・現行維持） --- */
+  --hdr-bg: #070D1A;
+  --hdr-text: #FFFFFF;
+  --hdr-subtext: #A8B5CC;
+  --hdr-accent: #5FBFFF;
+  --hdr-border: #1E2B45;
+  --hdr-surface-hover: #14203A;
+  --hdr-accent-soft: rgba(95, 191, 255, 0.12);
+
+  --font-base: "Noto Sans JP", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Consolas", "Menlo", monospace;
+
+  --maxw: 1080px;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --gap: 24px;
+  --transition: 0.2s ease;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+  /* 白背景に「気づいたら宇宙っぽい」程度の極薄ドット（青系・低コントラスト） */
+  background-image:
+    radial-gradient(1px 1px at 18% 28%, rgba(43, 127, 214, 0.10) 50%, transparent 50%),
+    radial-gradient(1px 1px at 72% 58%, rgba(43, 127, 214, 0.07) 50%, transparent 50%),
+    radial-gradient(1px 1px at 42% 82%, rgba(43, 127, 214, 0.06) 50%, transparent 50%),
+    radial-gradient(1.5px 1.5px at 88% 18%, rgba(43, 127, 214, 0.08) 50%, transparent 50%);
+  background-attachment: fixed;
+  color: var(--color-text);
+  font-family: var(--font-base);
+  font-size: 16px;
+  line-height: 1.8;
+  letter-spacing: 0.02em;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* 本文リンクは AA(4.5:1) を満たす濃い青。装飾用 --color-accent(#2B7FD6,4.11:1)
+   はテキストには使わず、ドット・境界・背景など装飾のみに用いる。 */
+a {
+  color: var(--color-accent-strong);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+a:hover {
+  color: #154E86;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* ---------- Layout ---------- */
+.container {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+main {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+.section {
+  position: relative;
+  padding-block: 56px;
+}
+
+.section--tight {
+  padding-block: 36px;
+}
+
+/* 本文ページ（home以外）：最初のセクション右上に、ページ別の背景モチーフを薄く添える。
+   いずれも data URI の SVG 背景。透明度はSVG側で制御し、本文の可読性を妨げない控えめさを保つ。
+   pointer-events:none＋本文より背面（.container は z-index:1）でテキスト選択・クリックを妨げない。
+   モチーフをページごとに変えることで、回遊時の単調さを抑える。 */
+.page-about main > .section:first-child::before,
+.page-project main > .section:first-child::before,
+.page-dialogue main > .section:first-child::before,
+.page-contact main > .section:first-child::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-position: top right;
+  background-size: contain;
+}
+
+/* about：人物・存在のつながり＝星座（点を細い線で結ぶ） */
+.page-about main > .section:first-child::before {
+  top: 16px;
+  right: -28px;
+  width: 320px;
+  height: 260px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22260%22%20viewBox%3D%220%200%20320%20260%22%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%232B7FD6%22%20stroke-opacity%3D%220.30%22%20stroke-width%3D%221%22%3E%20%3Cline%20x1%3D%2244%22%20y1%3D%2264%22%20x2%3D%22120%22%20y2%3D%2232%22%2F%3E%20%3Cline%20x1%3D%22120%22%20y1%3D%2232%22%20x2%3D%22184%22%20y2%3D%2292%22%2F%3E%20%3Cline%20x1%3D%22184%22%20y1%3D%2292%22%20x2%3D%22150%22%20y2%3D%22174%22%2F%3E%20%3Cline%20x1%3D%22184%22%20y1%3D%2292%22%20x2%3D%22262%22%20y2%3D%22120%22%2F%3E%20%3Cline%20x1%3D%22262%22%20y1%3D%22120%22%20x2%3D%22292%22%20y2%3D%22202%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20fill%3D%22%232B7FD6%22%20fill-opacity%3D%220.48%22%3E%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2264%22%20r%3D%222.4%22%2F%3E%20%3Ccircle%20cx%3D%22120%22%20cy%3D%2232%22%20r%3D%223%22%2F%3E%20%3Ccircle%20cx%3D%22184%22%20cy%3D%2292%22%20r%3D%222.6%22%2F%3E%20%3Ccircle%20cx%3D%22150%22%20cy%3D%22174%22%20r%3D%222%22%2F%3E%20%3Ccircle%20cx%3D%22262%22%20cy%3D%22120%22%20r%3D%223%22%2F%3E%20%3Ccircle%20cx%3D%22292%22%20cy%3D%22202%22%20r%3D%222%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fsvg%3E");
+}
+
+/* project：時間軸・20年＝横に伸びる細い軸＋目盛りドット */
+.page-project main > .section:first-child::before {
+  top: 8px;
+  right: -24px;
+  width: 380px;
+  height: 120px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22380%22%20height%3D%22120%22%20viewBox%3D%220%200%20380%20120%22%3E%20%3Cline%20x1%3D%2214%22%20y1%3D%2248%22%20x2%3D%22366%22%20y2%3D%2248%22%20stroke%3D%22%232B7FD6%22%20stroke-opacity%3D%220.26%22%20stroke-width%3D%221%22%2F%3E%20%3Cg%20stroke%3D%22%232B7FD6%22%20stroke-opacity%3D%220.16%22%20stroke-width%3D%221%22%3E%20%3Cline%20x1%3D%2240%22%20y1%3D%2240%22%20x2%3D%2240%22%20y2%3D%2256%22%2F%3E%20%3Cline%20x1%3D%22120%22%20y1%3D%2242%22%20x2%3D%22120%22%20y2%3D%2254%22%2F%3E%20%3Cline%20x1%3D%22200%22%20y1%3D%2242%22%20x2%3D%22200%22%20y2%3D%2254%22%2F%3E%20%3Cline%20x1%3D%22280%22%20y1%3D%2242%22%20x2%3D%22280%22%20y2%3D%2254%22%2F%3E%20%3Cline%20x1%3D%22340%22%20y1%3D%2240%22%20x2%3D%22340%22%20y2%3D%2256%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20fill%3D%22%232B7FD6%22%20fill-opacity%3D%220.42%22%3E%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2248%22%20r%3D%223%22%2F%3E%20%3Ccircle%20cx%3D%22120%22%20cy%3D%2248%22%20r%3D%222%22%2F%3E%20%3Ccircle%20cx%3D%22200%22%20cy%3D%2248%22%20r%3D%222%22%2F%3E%20%3Ccircle%20cx%3D%22280%22%20cy%3D%2248%22%20r%3D%222%22%2F%3E%20%3Ccircle%20cx%3D%22340%22%20cy%3D%2248%22%20r%3D%222%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fsvg%3E");
+}
+
+/* dialogue：問いと応答の波紋＝一点から広がる同心円 */
+.page-dialogue main > .section:first-child::before {
+  top: -48px;
+  right: -56px;
+  width: 300px;
+  height: 300px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22300%22%20height%3D%22300%22%20viewBox%3D%220%200%20300%20300%22%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%232B7FD6%22%3E%20%3Ccircle%20cx%3D%22252%22%20cy%3D%2258%22%20r%3D%2234%22%20stroke-opacity%3D%220.30%22%2F%3E%20%3Ccircle%20cx%3D%22252%22%20cy%3D%2258%22%20r%3D%2274%22%20stroke-opacity%3D%220.24%22%2F%3E%20%3Ccircle%20cx%3D%22252%22%20cy%3D%2258%22%20r%3D%22116%22%20stroke-opacity%3D%220.17%22%2F%3E%20%3Ccircle%20cx%3D%22252%22%20cy%3D%2258%22%20r%3D%22160%22%20stroke-opacity%3D%220.11%22%2F%3E%20%3C%2Fg%3E%20%3Ccircle%20cx%3D%22252%22%20cy%3D%2258%22%20r%3D%223%22%20fill%3D%22%232B7FD6%22%20fill-opacity%3D%220.5%22%2F%3E%20%3C%2Fsvg%3E");
+}
+
+/* contact：発信・送信の軌跡＝一点から斜めに伸びる破線 */
+.page-contact main > .section:first-child::before {
+  top: 8px;
+  right: -20px;
+  width: 320px;
+  height: 240px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22240%22%20viewBox%3D%220%200%20320%20240%22%3E%20%3Cpath%20d%3D%22M24%20208%20Q%20150%20150%20298%2026%22%20fill%3D%22none%22%20stroke%3D%22%232B7FD6%22%20stroke-opacity%3D%220.30%22%20stroke-width%3D%221%22%20stroke-dasharray%3D%222%206%22%2F%3E%20%3Ccircle%20cx%3D%2224%22%20cy%3D%22208%22%20r%3D%223%22%20fill%3D%22%232B7FD6%22%20fill-opacity%3D%220.45%22%2F%3E%20%3Ccircle%20cx%3D%22298%22%20cy%3D%2226%22%20r%3D%222.6%22%20fill%3D%22%232B7FD6%22%20fill-opacity%3D%220.5%22%2F%3E%20%3C%2Fsvg%3E");
+}
+
+.section > .container {
+  position: relative;
+  z-index: 1;
+}
+
+.section-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+  letter-spacing: 0.04em;
+}
+
+.section-lead {
+  color: var(--color-subtext);
+  margin: 0 0 28px;
+  font-size: 0.95rem;
+}
+
+/* 観測UI風のラベル（座標表示風） */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-accent-strong);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin: 0 0 12px;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--color-accent-strong);
+  transform: rotate(45deg);
+}
+
+/* ---------- Header / Nav（暗色・維持） ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background-color: rgba(7, 13, 26, 0.92);
+  /* ヘッダーに控えめな星ドットを散らす */
+  background-image:
+    radial-gradient(1px 1px at 12% 40%, rgba(255, 255, 255, 0.22) 50%, transparent 50%),
+    radial-gradient(1px 1px at 55% 70%, rgba(255, 255, 255, 0.14) 50%, transparent 50%),
+    radial-gradient(1.4px 1.4px at 82% 30%, rgba(95, 191, 255, 0.30) 50%, transparent 50%);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--hdr-border);
+  color: var(--hdr-text);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 64px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--hdr-text);
+  font-size: 1rem;
+}
+
+.brand:hover {
+  color: var(--hdr-text);
+}
+
+.brand__mark {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.nav-toggle {
+  display: none;
+  background: none;
+  border: 1px solid var(--hdr-border);
+  border-radius: var(--radius-sm);
+  color: var(--hdr-text);
+  width: 44px;
+  height: 40px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-toggle svg {
+  width: 20px;
+  height: 20px;
+}
+
+.site-nav ul {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.site-nav a {
+  display: block;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  color: var(--hdr-subtext);
+  font-size: 0.9rem;
+  transition: color var(--transition), background var(--transition);
+}
+
+.site-nav a:hover {
+  color: var(--hdr-text);
+  background: var(--hdr-surface-hover);
+}
+
+.site-nav a[aria-current="page"] {
+  color: var(--hdr-text);
+  background: var(--hdr-accent-soft);
+}
+
+/* ---------- Hero（白ベース＋軌道線装飾） ---------- */
+.hero {
+  position: relative;
+  padding-block: 92px 76px;
+  text-align: center;
+  overflow: hidden;
+}
+
+/* 軌道線（同心の楕円リング）を控えめに重ねる */
+.hero__orbits {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero__orbits span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  /* 観測ステーションらしさを出すため、軌道線は以前より一段はっきり見える濃さに。
+     ただし本文の可読性を妨げない範囲のごく薄い青に留める。 */
+  border: 1px solid rgba(43, 127, 214, 0.30);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.hero__orbits span:nth-child(1) {
+  width: 540px;
+  height: 540px;
+  opacity: 0.9;
+}
+
+.hero__orbits span:nth-child(2) {
+  width: 820px;
+  height: 820px;
+  opacity: 0.65;
+}
+
+.hero__orbits span:nth-child(3) {
+  width: 1120px;
+  height: 1120px;
+  opacity: 0.4;
+}
+
+/* 軌道上を周回する小天体（観測ステーション No.14 を表す衛星ドット）。
+   内側リング上部に1つ、外側リング右側にもう1つ、計2つだけ控えめに配置。 */
+.hero__orbits span:nth-child(1)::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  opacity: 0.85;
+  transform: translateX(-50%);
+  box-shadow: 0 0 0 4px rgba(43, 127, 214, 0.12);
+}
+
+.hero__orbits span:nth-child(2)::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  opacity: 0.6;
+  transform: translateY(-50%);
+}
+
+.hero__content {
+  position: relative;
+  z-index: 1;
+}
+
+.hero__title {
+  font-size: clamp(1.8rem, 4.4vw, 3rem);
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0 0 18px;
+  letter-spacing: 0.04em;
+}
+
+.hero__sub {
+  color: var(--color-subtext);
+  font-size: clamp(0.85rem, 1.8vw, 1rem);
+  letter-spacing: 0.08em;
+  margin: 0 auto;
+  max-width: 36em;
+}
+
+/* 今日の観測ステータス（観測UI風パネル） */
+.status-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 26px;
+  padding: 8px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+}
+
+.status-line__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  flex: none;
+}
+
+.status-line__label {
+  color: var(--color-accent-strong);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.status-line__text {
+  color: var(--color-subtext);
+}
+
+/* ---------- Cards ---------- */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--gap);
+}
+
+/* 「最新の話題」はカードが少数（現在1枚）でも間延びしないよう、
+   カード幅を抑えて自然な単カラム表示にする。 */
+.home-latest .card-grid {
+  grid-template-columns: minmax(260px, 420px);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 22px;
+  transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+}
+
+a.card:hover {
+  border-color: var(--color-accent);
+  box-shadow: 0 6px 20px rgba(43, 127, 214, 0.12);
+  transform: translateY(-2px);
+  color: var(--color-text);
+}
+
+.card__tag {
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--color-accent-strong);
+  background: var(--color-accent-soft);
+  border-radius: 999px;
+  padding: 3px 10px;
+  margin-bottom: 12px;
+}
+
+.card__icon {
+  font-size: 1.6rem;
+  line-height: 1;
+  margin-bottom: 14px;
+}
+
+.card__title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+  color: var(--color-text);
+}
+
+.card__body {
+  color: var(--color-subtext);
+  font-size: 0.9rem;
+  margin: 0;
+  flex: 1;
+}
+
+.card__date {
+  color: var(--color-subtext);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  margin-top: 16px;
+  opacity: 0.85;
+}
+
+/* ---------- Prose（本文ページ） ---------- */
+.prose {
+  max-width: 42em;
+}
+
+.prose p {
+  color: var(--color-subtext);
+  margin: 0 0 1.2em;
+}
+
+.prose .lead {
+  color: var(--color-text);
+  font-size: 1.1rem;
+  line-height: 1.9;
+}
+
+.prose blockquote {
+  margin: 0 0 1.4em;
+  padding: 16px 20px;
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-surface);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--color-subtext);
+}
+
+.note {
+  font-size: 0.85rem;
+  color: var(--color-subtext);
+  opacity: 0.9;
+}
+
+/* ---------- Badges（現在地） ---------- */
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.badge {
+  font-size: 0.82rem;
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border-radius: 999px;
+  padding: 6px 14px;
+}
+
+.badge::before {
+  content: "●";
+  color: var(--color-accent);
+  font-size: 0.6em;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+/* ---------- FAQ（アコーディオン） ---------- */
+.faq-list {
+  max-width: 46em;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.faq-item {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.faq-item__q {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 18px 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.faq-item__q:hover {
+  background: var(--color-surface-hover);
+}
+
+.faq-item__icon {
+  flex: none;
+  color: var(--color-accent-strong);
+  transition: transform var(--transition);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.faq-item[aria-expanded="true"] .faq-item__icon {
+  transform: rotate(45deg);
+}
+
+.faq-item__a {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+
+.faq-item__a-inner {
+  padding: 0 20px 18px;
+  color: var(--color-subtext);
+  font-size: 0.92rem;
+}
+
+/* ---------- Contact ---------- */
+.contact-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--color-accent-strong);
+  color: var(--color-accent-strong);
+  border-radius: 999px;
+  padding: 12px 26px;
+  font-weight: 600;
+  transition: background var(--transition), color var(--transition);
+}
+
+.contact-cta:hover {
+  background: var(--color-accent-strong);   /* 白文字との比 5.4:1 を確保 */
+  color: #FFFFFF;
+}
+
+/* ---------- Footer（暗色・維持／アイコン拡大） ---------- */
+.site-footer {
+  flex: none;
+  background-color: var(--hdr-bg);
+  background-image:
+    radial-gradient(1px 1px at 20% 50%, rgba(255, 255, 255, 0.16) 50%, transparent 50%),
+    radial-gradient(1.4px 1.4px at 78% 40%, rgba(95, 191, 255, 0.26) 50%, transparent 50%);
+  border-top: 1px solid var(--hdr-border);
+  color: var(--hdr-subtext);
+  margin-top: 48px;
+  padding-block: 28px;
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.site-footer__copy {
+  color: var(--hdr-subtext);
+  font-size: 0.82rem;
+  margin: 0;
+  opacity: 0.85;
+}
+
+.social-links {
+  display: flex;
+  gap: 14px;             /* 誤タップ防止の余白 */
+}
+
+.social-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;           /* タップターゲット最小 44px */
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--hdr-border);
+  color: var(--hdr-subtext);
+  transition: color var(--transition), border-color var(--transition), background var(--transition);
+}
+
+.social-links a:hover {
+  color: var(--hdr-accent);
+  border-color: var(--hdr-accent);
+  background: var(--hdr-surface-hover);
+}
+
+.social-links svg {
+  width: 22px;           /* アイコン視覚サイズを一回り拡大 */
+  height: 22px;
+}
+
+/* ---------- Characters（関連キャラクター。画像は将来差し替え） ---------- */
+.char-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--gap);
+  margin-top: 28px;
+}
+
+.char-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+/* 画像枠：実画像が入るまではグレーのプレースホルダー＋「Coming Soon」を表示 */
+.char-card__figure {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background: var(--color-surface-hover);
+  background-image:
+    radial-gradient(1px 1px at 30% 35%, rgba(43, 127, 214, 0.10) 50%, transparent 50%),
+    radial-gradient(1.4px 1.4px at 68% 60%, rgba(43, 127, 214, 0.08) 50%, transparent 50%);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.char-card__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 実画像が表示されているときはプレースホルダー文字を隠す。
+   画像読み込み失敗時は JS が is-empty を付与し、再びプレースホルダーを見せる。 */
+.char-card__placeholder {
+  position: relative;
+  z-index: 0;
+  color: var(--color-subtext);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.char-card__figure:not(.is-empty) .char-card__img + .char-card__placeholder {
+  display: none;
+}
+
+.char-card__body {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px 22px;
+}
+
+.char-card__role {
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--color-accent-strong);
+  background: var(--color-accent-soft);
+  border-radius: 999px;
+  padding: 3px 10px;
+  margin-bottom: 12px;
+}
+
+.char-card__name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0 0 10px;
+  color: var(--color-text);
+}
+
+.char-card__name-en {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--color-subtext);
+}
+
+.char-card__intro {
+  color: var(--color-subtext);
+  font-size: 0.88rem;
+  line-height: 1.75;
+  margin: 0;
+}
+
+/* ---------- Roadmap（事業フェーズ Phase 1〜5 の軽量タイムライン） ---------- */
+.roadmap {
+  margin-top: 24px;
+}
+
+.roadmap__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+
+/* 縦に貫く細い軌道線 */
+.roadmap__list::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 5px;
+  width: 1px;
+  background: var(--color-hairline);
+}
+
+.roadmap__item {
+  position: relative;
+  display: flex;
+  gap: 18px;
+  padding: 12px 0 12px 24px;
+}
+
+.roadmap__dot {
+  position: absolute;
+  left: 0;
+  top: 18px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.roadmap__item.is-current .roadmap__dot {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 4px var(--color-accent-soft);
+}
+
+.roadmap__content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+
+.roadmap__phase {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-accent-strong);
+  min-width: 5.5em;
+}
+
+.roadmap__here {
+  display: inline-block;
+  font-family: var(--font-base);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #FFFFFF;
+  background: var(--color-accent-strong);
+  border-radius: 999px;
+  padding: 1px 8px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.roadmap__name {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.roadmap__item.is-current .roadmap__name {
+  color: var(--color-accent-strong);
+}
+
+.roadmap__period {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--color-subtext);
+}
+
+.roadmap__note {
+  margin-top: 22px;
+  font-size: 0.85rem;
+  color: var(--color-subtext);
+}
+
+/* ---------- Utility ---------- */
+.is-loading {
+  color: var(--color-subtext);
+  opacity: 0.7;
+  font-size: 0.9rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 720px) {
+  .nav-toggle {
+    display: inline-flex;
+  }
+
+  .site-nav {
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    background: rgba(7, 13, 26, 0.98);
+    border-bottom: 1px solid var(--hdr-border);
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+
+  .site-nav.is-open {
+    max-height: 80vh;
+  }
+
+  .site-nav ul {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px 16px 16px;
+  }
+
+  .site-nav a {
+    padding: 12px 14px;
+  }
+
+  .section {
+    padding-block: 40px;
+  }
+
+  .hero__orbits span:nth-child(3) {
+    display: none;
+  }
+
+  /* 狭い画面では本文に重ならないよう、ページ別モチーフを縮小・減光する */
+  .page-about main > .section:first-child::before,
+  .page-project main > .section:first-child::before,
+  .page-dialogue main > .section:first-child::before,
+  .page-contact main > .section:first-child::before {
+    width: 200px;
+    height: 150px;
+    opacity: 0.5;
+  }
+
+  .status-line {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+/* ---------- メインビジュアル（先行公開・横長） ---------- */
+.hero-visual {
+  padding-block: 0 8px;
+}
+
+.hero-visual__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 10px 32px rgba(7, 13, 26, 0.16);
+}
